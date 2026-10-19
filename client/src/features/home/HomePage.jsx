@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router';
 import { useResource } from '../../lib/useResource.js';
 import { ResourceState } from '../../components/Feedback.jsx';
 import { CourseGrid } from '../courses/CourseCard.jsx';
+import CourseSearchInput from '../courses/CourseSearchInput.jsx';
 
 export default function HomePage() {
   const resource = useResource('/home', { auth: false });
@@ -30,7 +31,7 @@ export default function HomePage() {
               Tìm khóa học
             </label>
             <i className="bi bi-search" aria-hidden="true" />
-            <input
+            <CourseSearchInput
               id="hero-search"
               type="search"
               name="q"

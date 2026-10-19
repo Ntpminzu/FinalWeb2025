@@ -24,7 +24,7 @@ React tại **http://localhost:5173**, backend mặc định **http://localhost:
 
 Root `dev` chạy hai process trực tiếp và dừng chúng khi Ctrl+C. Vite tự cập nhật frontend; sau khi sửa backend, khởi động lại lệnh. Khi cần backend watch riêng: mở hai terminal chạy `npm run dev:backend` và `npm run dev:client`.
 
-Đăng nhập JWT, giỏ DB và checkout trên database thật cần các migration `002`/`003`. Việc tạo React không tự áp dụng migration. Dùng quy trình database của [API v1](api-v1.md) khi triển khai lên môi trường đích; không reset hoặc seed đè dữ liệu.
+Đăng nhập JWT, giỏ DB và checkout trên database thật cần các migration `002`/`003`, cùng `005` bảo vệ quyền truy cập các bảng API private. Việc tạo React không tự áp dụng migration. Dùng quy trình database của [API v1](api-v1.md) khi triển khai lên môi trường đích; không reset hoặc seed đè dữ liệu. [Đợt Supabase19/10/2026](supabase-api-migration.md) đã áp dụng và kiểm tra chức năng thật bằng tài khoản tạm, sau đó dọn sạch.
 
 Trang Handlebars vẫn ở backend khi `SERVE_CLIENT` không bật. Session web và JWT React độc lập; đăng nhập bản cũ không tự đăng nhập React, giỏ khách của bản cũ cũng không được đọc từ React.
 
@@ -50,7 +50,8 @@ API được xử lý trước SPA và giữ JSON 404. Thiếu file assets/uploa
 - Giỏ khách chỉ lưu ID trong localStorage; giá lấy từ API. Sau đăng nhập học viên, nhập giỏ vào DB, loại khóa đã sở hữu, báo khóa không còn khả dụng và giữ ID chưa nhập nếu lỗi mạng. Không nhập giỏ khách vào tài khoản instructor/admin.
 - Checkout giữ key và snapshot ID trong sessionStorage cho cùng giao dịch để thử lại khi lỗi mạng. Backend kiểm tra lại giỏ/giá và bảo đảm transaction/idempotency.
 - Quill gửi `getText()` như bản cũ. Mô tả/comment được React escape dưới dạng text; không render HTML thô. Plyr được tạo/dọn cùng component; ghi tiến độ định kỳ, pause, kết thúc và chuyển bài. Keepalive hỗ trợ lúc rời trang nhưng không bảo đảm ghi được khi mất mạng/đóng trình duyệt đột ngột.
-- Sau mutation, các danh sách/số liệu liên quan được tải lại. Không có cơ chế tự động retry mọi POST/DELETE. Search/filter/page lưu trong URL; tìm kiếm tuân theo full-text API (ví dụ `ReactJS`, không phải tìm tiền tố `React` của từ `ReactJS`).
+- Sau mutation, các danh sách/số liệu liên quan được tải lại. Không có cơ chế tự động retry mọi POST/DELETE. Search/filter/page lưu trong URL. Provider `postgres` mặc định giữ FTS toàn từ (`ReactJS`, chưa có prefix `React`). Backend opt-in `elasticsearch` hỗ trợ không dấu, prefix token cuối (`React` → `ReactJS`), tối đa1 lỗi từ3 ký tự và fuzzy prefix (`recat → ReactJS`); từ8 được thử2 lỗi nếu tổng sau lọc bằng0. Text sync có độ trễ; 503 có nút thử lại, 422 yêu cầu từ khóa cụ thể hơn. Xem [quy tắc typo hiện tại](course-search-typo.md) và [spec v1](course-search-spec.md).
+- `CourseSearchInput` dùng chung ở navbar/home/list: gõ từ 2 ký tự, debounce250ms, gọi API public hiện có page1/limit5 để gợi ý tối đa5 khóa kèm ảnh/tên/giá. Click hoặc Arrow+Enter mở detail; Enter chưa chọn dòng, nút tìm và footer luôn full search. List giữ category/explicit sort, mặc định gợi ý relevance cho q sắp submit. Timer/AbortController/generation loại response cũ, pause khi IME; Escape/submit/navigation/menu mobile đóng sẽ cancel. Không cache/history hay truy cập Supabase/ES từ frontend. Chi tiết và kiểm chứng: [spec gợi ý](course-search-suggestions-spec.md), [plan gợi ý](course-search-suggestions-plan.md).
 
 Audit frontend hiện báo một cảnh báo low của Quill 2.0.3 ở chức năng HTML export; luồng hiện tại chỉ đọc text và không hiển thị HTML xuất từ editor. Khi thay đổi hợp đồng sang HTML, phải xử lý lại [advisory của Quill](https://github.com/advisories/GHSA-v3m3-f69x-jf25) cùng quy tắc sanitize.
 

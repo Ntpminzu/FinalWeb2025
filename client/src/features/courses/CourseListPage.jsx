@@ -4,6 +4,7 @@ import { useCategories } from '../../app/providers.jsx';
 import { ResourceState } from '../../components/Feedback.jsx';
 import Pagination from '../../components/Pagination.jsx';
 import { CourseGrid } from './CourseCard.jsx';
+import CourseSearchInput from './CourseSearchInput.jsx';
 
 export default function CourseListPage() {
   const { categoryId } = useParams();
@@ -49,12 +50,15 @@ export default function CourseListPage() {
               <label className="form-label" htmlFor="course-query">
                 Từ khóa
               </label>
-              <input
+              <CourseSearchInput
                 id="course-query"
                 className="form-control"
                 name="q"
                 maxLength={200}
-                defaultValue={params.get('q') || ''}
+                initialValue={params.get('q') || ''}
+                categoryId={params.get('categoryId') || ''}
+                sort={params.get('sort') || 'relevance'}
+                preserveFilterChanges
               />
             </div>
             <div className="col-md-3">

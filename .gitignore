@@ -1,4 +1,5 @@
 node_modules/
+.backups/
 client/dist/
 client/.browsers/
 client/test-results/
@@ -6,6 +7,7 @@ client/playwright-report/
 .agents/*
 !.agents/skills/
 .agents/skills/*
+!.agents/skills/feature-spec-review/
 !.agents/skills/graphify-ponytail/
 !.agents/skills/ponytail/
 .env

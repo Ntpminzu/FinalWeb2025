@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test tests/http.test.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "test:e2e:search": "node scripts/test-e2e.mjs --search"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",

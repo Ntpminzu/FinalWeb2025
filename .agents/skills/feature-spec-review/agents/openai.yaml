@@ -1,0 +1,6 @@
+interface:
+  display_name: "Feature Spec Review"
+  short_description: "Debate and review feature specs before implementation"
+  default_prompt: "Use $feature-spec-review to clarify this FinalWeb2025 feature, run the agent debate and independent review, and deliver a spec and plan before waiting for my separate instruction to code."
+policy:
+  allow_implicit_invocation: true

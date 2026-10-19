@@ -41,6 +41,36 @@ Controller nhận/trả HTTP. Service kiểm tra và xử lý nghiệp vụ. Rep
 
 ## Cài đặt và chạy
 
+### Elasticsearch local (tùy chọn)
+
+Provider mặc định vẫn là PostgreSQL. Bản local Elasticsearch hỗ trợ một backend/indexer cho một cặp database + alias; PostgreSQL giữ dữ liệu gốc và kiểm tra trạng thái/giá/phân trang hiện tại. Chỉ mục tìm tên khóa học và danh mục có độ trễ cập nhật.
+
+```powershell
+docker compose -f compose.search.yml up -d --wait
+$env:COURSE_SEARCH_PROVIDER = 'elasticsearch'
+$env:ELASTICSEARCH_URL = 'http://127.0.0.1:9200'
+$env:ELASTICSEARCH_ALIAS = 'academy_courses_demo'
+npm run dev:demo
+```
+
+Demo dùng DB nhúng tạm, không ghi Supabase. Với DB cấu hình riêng, dùng `npm run dev` và alias khác gắn với chính DB đó. Không chạy hai backend ghi cùng alias. Indexer cùng process đọc projection khi khởi động, rồi kiểm tra lại 15 giây sau mỗi lượt hoàn tất; dữ liệu đổi thì bulk vào generation mới, refresh/validate rồi đổi alias. Restart backend để rebuild thủ công. Q search có thể 503 lúc cold startup; browse không từ khóa vẫn dùng PostgreSQL. Nếu đã có alias hợp lệ, tìm kiếm tiếp tục dùng generation cũ trong lúc rebuild.
+
+Compose pin ES **9.3.8**, client **9.3.4**; local container giới hạn 2 GiB, heap 512 MiB là điểm khởi đầu thử nghiệm, chưa phải sizing production. Cổng 9200 chỉ bind loopback, security tắt **chỉ cho container local này**; online cần TLS/auth. Docker volume giữ index. Dừng bằng `docker compose -f compose.search.yml stop`; không cần xóa volume khi restart.
+
+```powershell
+npm test
+npm run build
+npm run test:e2e
+npm run test:search
+npm run test:e2e:search
+```
+
+Ba lệnh đầu không cần ES. Hai bộ search cần engine loopback đang chạy; dùng namespace ngẫu nhiên và PostgreSQL nhúng riêng, không dùng index/data thật. Có thể đặt `COURSE_SEARCH_TEST_URL` cho cổng loopback khác. Bộ ES browser seed/index trong cùng process với API; cleanup namespace khi xong. Muốn tắt opt-in ở shell: `$env:COURSE_SEARCH_PROVIDER = 'postgres'`.
+
+Quy tắc hiện tại: từ1–2 đúng/prefix, từ3 cho1 lỗi (gồm đảo ký tự và prefix cuối như recat→ReactJS); từ8 cho2 lỗi chỉ khi không có kết quả sau lọc. Relevance xếp toàn từ→prefix→fuzzy, numeric sort giữ nguyên. Mappingv2 tự rebuild index local; tối đa10.000 candidate mỗi lượt trước lọc category (quá giới hạn422), lỗi engine503, không fallback FTS ngầm. Chưa triển khai online hoặc migration. Chi tiết: [typo](docs/course-search-typo.md), [spec v1](docs/course-search-spec.md), [plan](docs/course-search-plan.md).
+
+Navbar, trang chủ và ô từ khóa trang danh sách có dropdown khóa học thật: từ 2 ký tự, chờ250ms, tối đa5 khóa kèm ảnh/tên/giá. Chọn khóa mở detail; Enter chưa chọn dòng hoặc “Xem tất cả kết quả” gửi form tìm kiếm. Dùng lại API courses, không có endpoint/index riêng; limit5 không giảm tập candidate ES10k. Xem [spec gợi ý](docs/course-search-suggestions-spec.md) và [plan](docs/course-search-suggestions-plan.md).
+
 Từ thư mục gốc, chạy `npm run install:backend` và `npm run install:client` để cài dependencies theo từng lockfile. Node.js 22.12+ được yêu cầu bởi bộ công cụ frontend hiện tại.
 
 Để chạy ngay không cần thay đổi database thật:
@@ -67,6 +97,8 @@ npm start
 ## Database
 
 `npm run db:migrate` gọi `backend/scripts/migrate.js`. Database mới chạy toàn bộ migration. Database legacy có schema nhưng chưa ghi migration gốc được kiểm tra cột rồi bỏ qua `001`, chỉ áp dụng migration mới.
+
+Mỗi lần chạy được commit nguyên tử; `005` bật RLS/revoke browser grants cho các bảng JWT/cart/idempotency, backend dùng role owner/bypass RLS. Đợt sửa login500 trên Supabase ngày19/10/2026 đã backup, áp dụng002/003/005 và kiểm tra login/refresh/logout/cart/watchlist thật; xem [báo cáo](docs/supabase-api-migration.md).
 
 Không reset hoặc seed đè database đang có dữ liệu. Các migration giữ tên khi chuyển vào `backend/database/migrations/`. Việc tổ chức lại thư mục không tự chạy migration lên Supabase. Xem [hướng dẫn API](docs/api-v1.md) trước khi triển khai database.
 

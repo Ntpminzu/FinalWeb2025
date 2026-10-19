@@ -1,6 +1,7 @@
 
 
 import './load-env.js';
+import { courseSearchConfig } from './elasticsearch.js';
 
 function required(name, minimumLength = 1) {
   const value = process.env[name];
@@ -9,6 +10,7 @@ function required(name, minimumLength = 1) {
 }
 
 export const env = Object.freeze({
+  courseSearch: courseSearchConfig,
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || 4000),
   sessionSecret: process.env.NODE_ENV === 'test' ? 'test-session-secret-only-not-for-production' : required('SESSION_SECRET', 32),

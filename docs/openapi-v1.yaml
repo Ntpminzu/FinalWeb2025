@@ -240,7 +240,19 @@ paths:
         - Catalog
       summary: Search and list courses
       operationId: get__courses
-      description: ""
+      description: >-
+        Default provider is PostgreSQL FTS. Opt-in Elasticsearch searches title and
+        category with accent folding and final-token prefix, including fuzzy
+        prefixes. Tokens of 1-2 characters are exact/prefix only; tokens of at least
+        3 allow one edit including adjacent transpositions. If the current SQL
+        filtered total is zero, one additional pass allows two edits only for
+        tokens of at least 8 characters. Exact words rank before prefixes before
+        fuzzy matches for relevance sorting; explicit numeric sorting is preserved. PostgreSQL
+        filters current visibility/category and computes current numeric sorting,
+        count and page over the complete indexed candidate set in one snapshot.
+        Text updates are eventually consistent. More than 10000 global candidates
+        returns 422 before category filtering; engine/alias/partial failures return
+        503 without silent FTS fallback. Empty q remains PostgreSQL browsing.
       security: []
       parameters:
         - name: page
@@ -265,7 +277,7 @@ paths:
           required: false
           schema:
             type: string
-          description: Search phrase
+          description: Search phrase, trimmed and truncated to 200 characters
         - name: categoryId
           in: query
           required: false
@@ -304,6 +316,18 @@ paths:
                 required:
                   - data
                   - pagination
+        "422":
+          description: SEARCH_QUERY_TOO_BROAD - narrow the keyword, global candidates exceed 10000
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: SEARCH_UNAVAILABLE - retry later, no silent provider fallback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "400":
           $ref: "#/components/responses/Error400"
         "404":

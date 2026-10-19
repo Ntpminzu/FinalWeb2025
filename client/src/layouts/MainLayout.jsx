@@ -5,17 +5,26 @@ import { useCart } from '../features/cart/CartProvider.jsx';
 import { useCategories } from '../app/providers.jsx';
 import { ErrorMessage } from '../components/Feedback.jsx';
 import ChatbotWidget from '../features/chatbot/ChatbotWidget.jsx';
+import CourseSearchInput from '../features/courses/CourseSearchInput.jsx';
 
 export default function MainLayout() {
   const auth = useAuth();
   const cart = useCart();
   const categories = useCategories();
   const [menu, setMenu] = useState(false);
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 992px)').matches);
   const [dropdown, setDropdown] = useState(null);
   const [logoutError, setLogoutError] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 992px)');
+    const resize = () => setDesktop(media.matches);
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
+  useEffect(() => { setMenu(false); }, [location.key]);
   useEffect(() => {
     setMenu(false);
     setDropdown(null);
@@ -115,7 +124,8 @@ export default function MainLayout() {
                   <span className="input-group-text">
                     <i className="bi bi-search" aria-hidden="true" />
                   </span>
-                  <input
+                  <CourseSearchInput
+                    visible={desktop || menu}
                     className="form-control"
                     id="site-search"
                     name="q"
