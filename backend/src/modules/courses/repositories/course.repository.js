@@ -8,6 +8,38 @@ function sanitizeFTS(input) {
 }
 
 class CourseRepository {
+  static async searchProjection() {
+    const rows = await db('courses as c').leftJoin('categories as cat', 'cat.id', 'c.category_id')
+      .select('c.id', 'c.title', 'cat.catname as category').orderBy('c.id');
+    return rows.map(row => ({ id: row.id, title: row.title.normalize('NFC'), category: (row.category || '').normalize('NFC') }));
+  }
+
+  static async findPageByCandidates(candidates, filters) {
+    if (!candidates.length) return { courses: [], totalCourses: 0 };
+    const orders = {
+      relevance: 'score DESC, id DESC', default: 'score DESC, id DESC', newest: 'id DESC',
+      popular: 'view_count DESC, id DESC', rating_desc: 'rating_avg DESC, rating_count DESC, id DESC',
+      price_asc: 'COALESCE(sale_price, price) ASC, id DESC', price_desc: 'COALESCE(sale_price, price) DESC, id DESC',
+    };
+    const order = orders[filters.sort] || orders.relevance;
+    // Both aggregates read the same filtered CTE snapshot, including when the requested page is empty.
+    const result = await db.raw(`WITH filtered AS (
+      SELECT c.id, c.title, c.thumbnail, c.price, c.sale_price, c.short_desc, c.description,
+        c.rating_avg, c.rating_count, c.view_count, cat.catname AS category, u.name AS instructor_name, hit.score
+      FROM jsonb_to_recordset(?::jsonb) AS hit(id integer, score double precision)
+      JOIN courses c ON c.id = hit.id
+      LEFT JOIN categories cat ON cat.id = c.category_id
+      LEFT JOIN users u ON u.id = c.instructor_id
+      WHERE c.is_disabled = false AND (?::integer IS NULL OR c.category_id = ?::integer)
+    ), page AS (
+      SELECT *, row_number() OVER (ORDER BY ${order}) AS position FROM filtered
+      ORDER BY ${order} LIMIT ? OFFSET ?
+    ) SELECT (SELECT count(*) FROM filtered)::integer AS total,
+      COALESCE((SELECT jsonb_agg(to_jsonb(page) ORDER BY position) FROM page), '[]'::jsonb) AS courses`,
+    [JSON.stringify(candidates), filters.categoryId || null, filters.categoryId || null, filters.limit, filters.offset]);
+    return { courses: result.rows[0].courses, totalCourses: result.rows[0].total };
+  }
+
   static async managementPage(filters, instructorId = null) {
     const query = db('courses as c').leftJoin('users as u', 'u.id', 'c.instructor_id').leftJoin('categories as cat', 'cat.id', 'c.category_id');
     if (instructorId !== null) query.where('c.instructor_id', instructorId);

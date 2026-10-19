@@ -2,6 +2,13 @@
 
 Base URL: `/api/v1`. Contract request/response của 56 thao tác nằm trong [openapi-v1.yaml](openapi-v1.yaml).
 
+## Tìm khóa học với Elasticsearch local
+
+`GET /courses?q=&categoryId=&sort=&page=&limit=` giữ response DTO và pagination.
+Provider mặc định `postgres` giữ FTS hiện tại. Khi backend bật `COURSE_SEARCH_PROVIDER=elasticsearch`, title/category hỗ trợ không dấu, prefix token cuối và tối đa1 edit từ3 ký tự, gồm đảo ký tự; fuzzy prefix cuối hỗ trợ `recat → ReactJS`. Từ1–2 không fuzzy. Khi không có kết quả sau lọc SQL, có từ dài từ8 mới thử thêm một lượt cho phép2 edits ở các từ đủ dài. Relevance ưu tiên toàn từ → tiền tố → fuzzy; numeric sort không đổi. Xem [quy tắc typo](course-search-typo.md). Q rỗng vẫn browse PostgreSQL; chỉ dấu câu trả danh sách rỗng sau validation.
+
+ES trả tập ID/score đầy đủ, PostgreSQL mới lọc trạng thái/danh mục hiện tại và sort/count/page cùng snapshot. Nhánh ES dùng `sale_price ?? price` cho sort giá, gồm giá 0. Total chính xác với tập text candidate đã index; tên mới có thể chờ sync. Cap 10.000 tính trước lọc danh mục/disabled; quá cap trả `422 SEARCH_QUERY_TOO_BROAD`. Timeout, missing alias và search partial trả `503 SEARCH_UNAVAILABLE`, không fallback FTS ngầm. Lỗi giữ `{error:{code,message,status}}`; UI hiện có cho thử lại. Xem [spec](course-search-spec.md) và [plan](course-search-plan.md).
+
 ## Kiến trúc và cách chuyển đổi
 
 ```text
@@ -20,6 +27,8 @@ HTML vẫn dùng session `online_academy.sid`. API chỉ chấp nhận JWT Beare
 - Production dùng HTTPS và cookie Secure. Cookie refresh dùng SameSite=Lax; triển khai FE/API cùng site hoặc reverse proxy `/api`. Nếu triển khai khác site phải thiết kế và kiểm thử lại cookie/CSRF, không chỉ mở CORS `*`.
 
 Database mới: chạy `npm run db:migrate`. Migration `001` tạo schema gốc; `002` thêm `auth_sessions`, `refresh_tokens`, `cart_items`, và tạo `idempotency_keys` khi bảng chưa tồn tại.
+
+`005_api_private_tables.js` bật RLS và thu hồi quyền PUBLIC/anon/authenticated trên các bảng JWT/cart/idempotency cùng sequence liên quan; backend dùng PostgreSQL role owner/bypass RLS. Runner thực hiện toàn bộ lần chạy trong một transaction để bảng mới và phân quyền được commit cùng nhau. Rollback005 không tự cấp lại quyền browser. Báo cáo áp dụng Supabase và backup ngày19/10/2026: [supabase-api-migration.md](supabase-api-migration.md).
 
 Database đã có dữ liệu: dùng runner của dự án:
 

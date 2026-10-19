@@ -121,6 +121,87 @@ h6 {
   border-left: 0;
   min-width: 8rem;
 }
+.course-search-input {
+  position: relative;
+  min-width: 0;
+}
+.input-group > .course-search-input {
+  flex: 1 1 0;
+}
+.course-search-input > input {
+  width: 100%;
+  min-width: 0;
+}
+.input-group > .course-search-input > input {
+  border-radius: 0;
+  min-width: 0;
+}
+.course-suggestions {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  width: 100%;
+  z-index: 20;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.course-suggestions-status {
+  padding: 0.65rem 0.75rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.course-suggestions-list {
+  position: relative;
+  max-height: min(20rem, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.course-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  cursor: pointer;
+}
+.course-suggestion:hover,
+.course-suggestion[aria-selected='true'] {
+  background: var(--brand-50);
+}
+.course-suggestion img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.course-suggestion-description {
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.course-suggestion-title {
+  display: block;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.course-suggestions-all {
+  width: 100%;
+  padding: 0.7rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--brand-600);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.course-suggestions-all:hover {
+  background: var(--brand-50);
+}
 .navbar-search .form-control:focus {
   box-shadow: none;
   border-color: #86a4f4;
@@ -193,7 +274,8 @@ h6 {
 
 .hero-brand {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
   gap: clamp(1.5rem, 4vw, 3rem);
@@ -210,6 +292,7 @@ h6 {
   position: absolute;
   inset: 0;
   z-index: -1;
+  border-radius: inherit;
   background: linear-gradient(
     135deg,
     rgba(37, 99, 235, 0.12),

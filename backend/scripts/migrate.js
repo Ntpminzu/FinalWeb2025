@@ -14,6 +14,11 @@ const coreColumns = {
 };
 
 export async function migrateDatabase(db) {
+  // Keep new tables and their RLS/grants invisible until every pending migration succeeds.
+  return db.transaction(connection => applyMigrations(connection));
+}
+
+async function applyMigrations(db) {
   if (!await db.schema.hasTable('users')) {
     const [, files] = await db.migrate.latest();
     return { legacyBaseline: false, applied: files };

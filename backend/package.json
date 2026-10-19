@@ -9,11 +9,12 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "check": "node scripts/validate.js",
-    "test:unit": "cross-env NODE_ENV=test node --test tests/unit/validators.test.js",
-    "test:api": "cross-env NODE_ENV=test node --test tests/api/*.test.js",
+    "test:unit": "cross-env NODE_ENV=test COURSE_SEARCH_PROVIDER=postgres node --test tests/unit/*.test.js",
+    "test:api": "cross-env NODE_ENV=test COURSE_SEARCH_PROVIDER=postgres node --test tests/api/*.test.js",
     "db:migrate": "node scripts/migrate.js",
     "db:rollback": "knex migrate:rollback",
-    "db:seed": "knex seed:run"
+    "db:seed": "knex seed:run",
+    "test:search": "cross-env NODE_ENV=test node --test tests/search/*.test.js"
   },
   "repository": {
     "type": "git",
@@ -27,6 +28,7 @@
   },
   "homepage": "https://github.com/anhnam26/FinalWeb2025#readme",
   "dependencies": {
+    "@elastic/elasticsearch": "9.3.4",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^17.2.3",

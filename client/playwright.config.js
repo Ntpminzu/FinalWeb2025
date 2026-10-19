@@ -6,6 +6,7 @@ const clientRoot = fileURLToPath(new URL('.', import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(clientRoot, '.browsers');
 export default defineConfig({
   testDir: './tests/e2e',
+  ...(process.env.COURSE_SEARCH_E2E === 'true' ? { testMatch: '**/search.spec.js' } : { testIgnore: '**/search.spec.js' }),
   fullyParallel: false,
   workers: 1,
   timeout: 45000,

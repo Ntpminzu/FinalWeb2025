@@ -9,9 +9,10 @@ Apply only inside FinalWeb2025. Greetings and unrelated text questions do not ac
 
 ## Clarify before editing
 
-- Before starting a new coding task, ask the user in Vietnamese to clarify the intended behavior, scope, or acceptance criteria. Use a concise question with a recommended default when helpful. Even for an apparently complete request, briefly confirm your understanding before editing.
-- Wait for the user's answer before changing code. Read-only discovery may continue while waiting, using the graph first.
-- Treat an answer already given for the current task as clarification; do not ask again for each file, tool call, or continuation. A later instruction to proceed also satisfies the gate. Explicit later instructions to skip questions take precedence.
+- For new feature additions, behavior changes, bug fixes, and refactors, first apply [Feature spec review](../feature-spec-review/SKILL.md): clarify the core need, run the two-agent debate and independent third review, deliver the spec and plan, then stop for a separate explicit coding instruction. This skill provides discovery and implementation practices; it does not replace that planning gate. Delegated reviewers perform only their assigned stage, without launching the workflow again.
+- Ask missing requirements in Vietnamese with clear choices, a Recommended option, and its reason/tradeoff when applicable. Wait for required answers before dependent work. Read-only discovery may continue while waiting, using the graph first.
+- Reuse answers already given for the current task; do not ask again for each file, tool call, or continuation. Once a separate coding instruction for the agreed plan arrives, proceed without restarting planning. Approval of the documents alone is not that instruction. Explicit later user instructions changing the workflow take precedence.
+- Documentation, skill, and workflow maintenance do not require the multi-agent debate unless explicitly requested. Clarify unresolved scope before editing and honor authorization already given.
 - For explanation-only requests, ask only when needed to understand the question; do not edit code without authorization.
 
 ## Read the graph first
