@@ -10,8 +10,12 @@ client/playwright-report/
 !.agents/skills/feature-spec-review/
 !.agents/skills/graphify-ponytail/
 !.agents/skills/ponytail/
+# Local credentials and editor backups at any directory depth
 .env
 .env.*
+.env~
+*.env
+*.env.bak
 !.env.example
 backend/uploads/*
 !backend/uploads/.gitkeep
